@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if contact %}Editar{% else %}Agregar{% endif %} Contacto</title>
+    <!-- AGREGA ESTA LÍNEA EN EL HEAD -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ENVUELVE TODO EL CONTENIDO CON ESTO -->
+    <div class="container">
+        <div class="header">
+            <h1>{% if contact %}Editar{% else %}Agregar{% endif %} Contacto</h1>
+            <p>Complete la información del contacto</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/contacts">📋 Lista de Contactos</a>
+            <a href="/menu">🏠 Menú Principal</a>
+        </div>
+
+        <div class="content">
+            <div class="form-container">
+                <form method="POST">
+                    <div class="form-group">
+                        <label>Nombre completo:</label>
+                        <input type="text" name="name" value="{{ contact.name if contact }}" placeholder="Ej: Boris Salazar" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" name="email" value="{{ contact.email if contact }}" placeholder="Ej: Boris@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" name="phone" value="{{ contact.phone if contact }}" placeholder="Ej 5151-8859">
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button type="submit" class="btn">💾 Guardar Contacto</button>
+                        <a href="/contacts" class="btn btn-danger">❌ Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

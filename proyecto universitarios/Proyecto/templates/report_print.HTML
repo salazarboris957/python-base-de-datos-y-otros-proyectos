@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reporte de Contactos - Impresión</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            color: #333;
+        }
+        .header { 
+            text-align: center; 
+            border-bottom: 2px solid #333; 
+            padding-bottom: 20px; 
+            margin-bottom: 30px; 
+        }
+        .stats { 
+            margin: 20px 0; 
+            text-align: center;
+        }
+        .stat-card { 
+            border: 1px solid #333; 
+            padding: 15px; 
+            margin: 10px; 
+            display: inline-block; 
+            min-width: 120px; 
+            text-align: center;
+            background-color: #f9f9f9;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 20px 0; 
+        }
+        th, td { 
+            border: 1px solid #333; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #f0f0f0; 
+            font-weight: bold;
+        }
+        .no-print { 
+            display: none; 
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-style: italic;
+            color: #666;
+        }
+        @media print {
+            .no-print { 
+                display: none; 
+            }
+            .btn { 
+                display: none; 
+            }
+            body {
+                margin: 0;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>REPORTE DE CONTACTOS</h1>
+        <p>Sistema CRUD - Generado el: {{ now.strftime('%d/%m/%Y %H:%M') }}</p>
+        <p>Usuario: {{ session.user }}</p>
+    </div>
+
+    <div class="stats">
+        <h2>ESTADÍSTICAS GENERALES</h2>
+        <div class="stat-card">
+            <strong>Total Contactos</strong><br>
+            <span style="font-size: 24px; font-weight: bold;">{{ total_contacts }}</span>
+        </div>
+        <div class="stat-card">
+            <strong>Con Email</strong><br>
+            <span style="font-size: 24px; font-weight: bold;">{{ contacts_with_email }}</span>
+        </div>
+        <div class="stat-card">
+            <strong>Con Teléfono</strong><br>
+            <span style="font-size: 24px; font-weight: bold;">{{ contacts_with_phone }}</span>
+        </div>
+        <div class="stat-card">
+            <strong>Completos</strong><br>
+            <span style="font-size: 24px; font-weight: bold;">{{ email_percentage }}%</span>
+        </div>
+    </div>
+
+    <h2>LISTA COMPLETA DE CONTACTOS</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Email</th>
+                <th>Teléfono</th>
+                <th>Fecha de Registro</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td>{{ contact.id }}</td>
+                <td><strong>{{ contact.name }}</strong></td>
+                <td>{{ contact.email or 'No especificado' }}</td>
+                <td>{{ contact.phone or 'No especificado' }}</td>
+                <td>
+                    {% if contact.created_at %}
+                        {{ contact.created_at.strftime('%d/%m/%Y %H:%M') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align: center;">No hay contactos registrados</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Reporte generado automáticamente por el Sistema CRUD</p>
+    </div>
+
+    <div class="no-print" style="margin-top: 30px; text-align: center;">
+        <button onclick="window.print()" class="btn" style="padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            🖨️ Imprimir Reporte
+        </button>
+        <a href="/report" class="btn" style="padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;">
+            📊 Volver al Reporte
+        </a>
+    </div>
+</body>
+</html>

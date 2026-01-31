@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reporte de Contactos</title>
+    <!-- AGREGA ESTA LÍNEA EN EL HEAD -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ENVUELVE TODO EL CONTENIDO CON ESTO -->
+    <div class="container">
+        <div class="header">
+            <h1>📊 Reporte de Contactos</h1>
+            <p>Estadísticas y análisis completo</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/contacts">📋 Gestionar Contactos</a>
+   	    <a href="/report/print">🖨️ Versión Imprimible</a>  <!-- NUEVO BOTÓN -->
+            <a href="/menu">🏠 Menú Principal</a>
+        </div>
+
+        <div class="content">
+            <h2>Estadísticas Generales</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>👥 Total de Contactos</h3>
+                    <div class="number">{{ total_contacts }}</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>📧 Con Email</h3>
+                    <div class="number">{{ contacts_with_email }}</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>📞 Con Teléfono</h3>
+                    <div class="number">{{ contacts_with_phone }}</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h3>📈 Porcentaje Completos</h3>
+                    <div class="number">
+                        {% if total_contacts > 0 %}
+                            {{ ((contacts_with_email / total_contacts * 100) | round(1)) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <h2>Lista Completa de Contactos</h2>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Fecha de Creación</th>
+                    </tr>
+                    {% for contact in contacts %}
+                    <tr>
+                        <td>{{ contact.id }}</td>
+                        <td><strong>{{ contact.name }}</strong></td>
+                        <td>
+                            {% if contact.email %}
+                                📧 {{ contact.email }}
+                            {% else %}
+                                <span style="color: #999;">No especificado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if contact.phone %}
+                                📞 {{ contact.phone }}
+                            {% else %}
+                                <span style="color: #999;">No especificado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if contact.created_at %}
+                                {{ contact.created_at.strftime('%d/%m/%Y %H:%M') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            
+            {% if not contacts %}
+            <div style="text-align: center; padding: 40px; color: #666;">
+                <h3>📭 No hay contactos registrados</h3>
+                <p>Comienza agregando algunos contactos para ver el reporte</p>
+                <a href="/contact/add" class="btn">➕ Agregar Primer Contacto</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

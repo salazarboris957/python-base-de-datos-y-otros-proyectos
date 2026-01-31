@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Menú Principal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Bienvenido</h1>
+            <p>Boris salazar - 2294-23-10262</p>
+        </div>
+
+        <div class="content">
+            <h2>Menú Principal</h2>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <a href="/contacts" class="btn" style="font-size: 18px; padding: 15px 30px; margin: 10px;">
+                    📋 Gestionar Contactos
+                </a>
+                <a href="/report" class="btn" style="font-size: 18px; padding: 15px 30px; margin: 10px;">
+                    📊 Ver Reportes
+                </a>
+    		<a href="/deletion_log" class="btn" style="font-size: 18px; padding: 15px 30px; margin: 10px;">
+       		   🗑️ Eliminados
+  	 	</a>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px;">
+                <a href="#" onclick="return confirmLogout()" class="btn btn-danger" style="font-size: 16px; padding: 10px 20px;">
+                    🚪 Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

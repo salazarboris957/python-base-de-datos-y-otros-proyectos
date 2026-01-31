@@ -1,0 +1,195 @@
+version: '3.9'
+
+services:
+  # Base de datos para Django
+  postgres:
+    image: postgres:15
+    env_file:
+      - env.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U django_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  # ActiveMQ (existente)
+  activemq:
+    image: rmohr/activemq:latest
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+      - "61613:61613"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8161/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app_network
+
+  # Aplicación Django
+  django_app:
+    build:
+      context: ./django_app
+    env_file:
+      - env.env
+    environment:
+      - POSTGRES_HOST=postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+      activemq:
+        condition: service_healthy
+    volumes:
+      - ./django_app:/app
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Consumidores (actualizados)
+  consumer1:
+    build:
+      context: ./consumer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=consumer1
+    ports:
+      - "8081:8080"
+    restart: on-failure
+    networks:
+      - app_network
+
+  consumer2:
+    build:
+      context: ./consumer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=consumer2
+    ports:
+      - "8082:8080"
+    restart: on-failure
+    networks:
+      - app_network
+
+  consumer3:
+    build:
+      context: ./consumer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=consumer3
+    ports:
+      - "8083:8080"
+    restart: on-failure
+    networks:
+      - app_network
+
+  # Productores (actualizados)
+  producer1:
+    build:
+      context: ./producer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=producer1
+    restart: always
+    networks:
+      - app_network
+
+  producer2:
+    build:
+      context: ./producer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=producer2
+    restart: always
+    networks:
+      - app_network
+
+  producer3:
+    build:
+      context: ./producer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=producer3
+    restart: always
+    networks:
+      - app_network
+
+  producer4:
+    build:
+      context: ./producer
+    depends_on:
+      activemq:
+        condition: service_healthy
+    environment:
+      - ACTIVEMQ_HOST=activemq
+      - ACTIVEMQ_PORT=61613
+      - QUEUE_NAME=/queue/test
+      - HOSTNAME=producer4
+    restart: always
+    networks:
+      - app_network
+
+  # Nginx actualizado
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - producer1
+      - producer2
+      - producer3
+      - producer4
+      - django_app
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+
+networks:
+  app_network:
+    driver: bridge

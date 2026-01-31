@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <!-- AGREGA ESTA LÍNEA EN EL HEAD -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ENVUELVE TODO EL CONTENIDO CON ESTO -->
+    <div class="container">
+        <div class="header">
+            <h1>Proyecto Base de Datos</h1>
+            <p>Iniciar Sesión</p>
+        </div>
+
+        <div class="content">
+            <div class="form-container">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for message in messages %}
+                                <div class="flash-message flash-error">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" action="/login">
+                    <div class="form-group">
+                        <label>Usuario:</label>
+                        <input type="text" name="username" placeholder="Ingresa tu usuario" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Contraseña:</label>
+                        <input type="password" name="password" placeholder="Ingresa tu contraseña" required>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">Entrar al Sistema</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

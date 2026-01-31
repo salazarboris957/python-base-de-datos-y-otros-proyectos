@@ -1,0 +1,52 @@
+	<!DOCTYPE html>
+<html>
+<head>
+    <title>Contactos</title>
+    <!-- AGREGA ESTA LÍNEA EN EL HEAD -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ENVUELVE TODO EL CONTENIDO CON ESTO -->
+    <div class="container">
+        <div class="header">
+            <h1>Gestión de Contactos</h1>
+            <p></p>
+        </div>
+        
+        <div class="nav">
+            <a href="/contact/add">➕ Agregar Contacto</a>
+            <a href="/report">📊 Reportes</a>
+            <a href="/menu">🏠 Menú Principal</a>
+        </div>
+
+        <div class="content">
+            <h2>Lista de Contactos</h2>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                    {% for contact in contacts %}
+                    <tr>
+                        <td>{{ contact.id }}</td>
+                        <td>{{ contact.name }}</td>
+                        <td>{{ contact.email or '-' }}</td>
+                        <td>{{ contact.phone or '-' }}</td>
+                        <td>
+                            <a href="/contact/edit/{{ contact.id }}" class="btn">✏️ Editar</a>
+                            <a href="#" onclick="return confirmDelete('/contact/delete/{{ contact.id }}', 'el contacto {{ contact.name }}')" class="btn btn-danger">🗑️ Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
